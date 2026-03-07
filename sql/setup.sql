@@ -62,7 +62,7 @@ CREATE TABLE VersionInfo (
 );
 
 CREATE TABLE Game (
-    name VARCHAR(30), 
+    name VARCHAR(100), 
     releaseDate DATE,  
     genre VARCHAR(30), 
     developer VARCHAR(30), 
@@ -79,15 +79,8 @@ CREATE TABLE Game (
     --  ON UPDATE CASCADE
 );
 
-Insert into Game values ('The Legend of Zelda: Ocarina of Time', '1998-11-21', 'Action-adventure', 'Nintendo', 'The Legend of Zelda', 'E10+');
-Insert into Game values ('Super Mario 64', '1996-06-23', 'Platformer', 'Nintendo', 'Super Mario', 'E');
-Insert into Game values ('Call of Duty 4: Modern Warfare', '2007-11-05', 'First-person shooter', 'Infinity Ward', 'Call of Duty', 'M');
---  Franchise ON DELETE is SET NULL because we don’t necessarily want to remove every single game in the franchise from the website whenever the franchise data is removed.
---  ESRB ON DELETE is SET NULL because we don’t necessarily want to remove every single game in with a certain esrb rating from the website whenever the we remove/replace the esrb ratings
-
-
 CREATE TABLE SpeedrunCategory ( 
-    gameName VARCHAR(30) NOT NULL, 
+    gameName VARCHAR(100) NOT NULL, 
     gameReleaseDate DATE NOT NULL, 
     name VARCHAR(30) NOT NULL, 
     creator VARCHAR(30), 
@@ -111,7 +104,7 @@ CREATE TABLE Speedrun (
     verified CHAR(1), 
     userID INTEGER NOT NULL, 
     categoryName VARCHAR(30) NOT NULL, 
-    gameName VARCHAR(30) NOT NULL, 
+    gameName VARCHAR(100) NOT NULL, 
     gameReleaseDate DATE NOT NULL, 
     platformID INTEGER, 
     FOREIGN KEY (userID) REFERENCES 
@@ -129,7 +122,7 @@ CREATE TABLE Speedrun (
 );
 
 CREATE TABLE OfficiallyReleasedOn (
-    gameName VARCHAR(30),
+    gameName VARCHAR(100),
     gameReleaseDate DATE, 
     platformID INTEGER, 
     PRIMARY KEY (gameName, gameReleaseDate, platformID), 
@@ -166,7 +159,7 @@ CREATE TABLE Review (
     rating INTEGER,
     reviewTime DATE,
     authorID INTEGER NOT NULL,
-    gameName VARCHAR(30) NOT NULL,
+    gameName VARCHAR(100) NOT NULL,
     gameReleaseDate DATE NOT NULL,
     FOREIGN KEY (authorID) REFERENCES WebsiteUser(userID)
         ON DELETE CASCADE,
@@ -181,7 +174,7 @@ CREATE TABLE Review (
 
 CREATE TABLE Oversees (
     userID INTEGER, 
-    gameName VARCHAR(30), 
+    gameName VARCHAR(100), 
     gameReleaseDate DATE, 
     PRIMARY KEY (userID, gameName, gameReleaseDate), 
     FOREIGN KEY (userID) REFERENCES Moderator(userID)
