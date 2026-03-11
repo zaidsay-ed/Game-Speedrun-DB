@@ -52,6 +52,8 @@ INSERT INTO Moderator VALUES (8);
 INSERT INTO Moderator VALUES (9);
 INSERT INTO Moderator VALUES (10);
 
+
+
 Insert into Game values ('The Legend of Zelda: Ocarina of Time', DATE '1998-11-21', 'Action-adventure', 'Nintendo', 'The Legend of Zelda', 'E10+');
 Insert into Game values ('Super Mario 64', DATE '1996-06-23', 'Platformer', 'Nintendo', 'Super Mario', 'E');
 Insert into Game values ('Call of Duty 4: Modern Warfare', DATE '2007-11-05', 'First-person shooter', 'Infinity Ward', 'Call of Duty', 'M');
