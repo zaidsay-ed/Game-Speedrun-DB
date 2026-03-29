@@ -20,6 +20,16 @@ router.get('/games', async (req, res) => {
     res.json({data: tableContent});
 });
 
+router.get('/speedruns', async (req, res) => {
+    const tableContent = await appService.fetchAllSpeedrunsFromDB();
+    res.json({data: tableContent});
+});
+
+router.get('/website-users', async (req, res) => {
+    const tableContent = await appService.fetchAllWebsiteUsersFromDB();
+    res.json({data: tableContent});
+});
+
 router.post("/initiate-demotable", async (req, res) => {
     const initiateResult = await appService.initiateDemotable();
     if (initiateResult) {

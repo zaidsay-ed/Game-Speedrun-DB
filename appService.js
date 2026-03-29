@@ -87,6 +87,28 @@ async function fetchAllGamesFromDB() {
     });
 }
 
+async function fetchAllSpeedrunsFromDB() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT runID, gameName, categoryName, time, TO_CHAR(submissionDate,'YYYY-MM-DD'), verified, userID, platformID FROM Speedrun ORDER BY runID`
+        );
+        return result.rows;
+    }).catch(() => {
+        return [];
+    });
+}
+
+async function fetchAllWebsiteUsersFromDB() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT userID, displayName, country, email, TO_CHAR(joinDate,'YYYY-MM-DD') FROM WebsiteUser ORDER BY userID`
+        );
+        return result.rows;
+    }).catch(() => {
+        return [];
+    });
+}
+
 async function initiateDemotable() {
     return await withOracleDB(async (connection) => {
         try {
@@ -147,6 +169,8 @@ async function countDemotable() {
 module.exports = {
     testOracleConnection,
     fetchAllGamesFromDB,
+    fetchAllWebsiteUsersFromDB,
+    fetchAllSpeedrunsFromDB,
     initiateDemotable, 
     insertDemotable, 
     updateNameDemotable, 
