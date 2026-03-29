@@ -109,6 +109,51 @@ async function fetchAllWebsiteUsersFromDB() {
     });
 }
 
+// Query 1 (INSERT)
+// makes the most sense for this to be inserting a speedrun given the website
+// could also be review, but speedrun just feels right
+
+// Query 2 (UPDATE)
+// probably makes the most sense for a user or review to be updated
+// being an IsA makes it kind of interesting, but I'm pretty confident to change the IsA situation in our current architecture, it would be another INSERT
+
+// Query 3 (DELETE)
+// delete could really apply to anything, but Game seems like the most interesting cascade
+
+// Query 4 (SELECTION)
+// this'll probably be for speedruns, given that there's simply the most unique attributes to filter on 
+
+// Query 5 (PROJECTION)
+// this'll probably be for games, given that it has multiple columns a user could reasonably be assumed to want to reorder
+
+// Query 6 (JOIN)
+// many options here, speedruns + websiteusers probably makes the most sense (find the name of every speedrunner who runs this game)
+
+// Hard-coded Queries
+// Query 7 (Aggregation with GROUP BY)
+// grouping Review by gameName to get average rating, highest rating, lowest rating, and review count
+
+// Query 8 (Aggregation with HAVING)
+// grouping Speedrun by gameName, filtering with HAVING COUNT(*) > 1 on verified runs only
+
+// Query 9 (Nested aggregation with GROUP BY)
+// finds games whose total run count exceeds the average run count across all games
+
+// Query 10 (Division)
+// finds moderators who oversee every single game in the database
+
+/* 
+relations only touched tangentially by queries:
+- evidence (cascade deleted with Speedrun in Q3)
+- audits (cascade deleted with Moderator/Evidence in Q3)
+- officiallyreleasedon (cascade deleted with Game in Q3)
+- versioninfo (referenced by SpeedrunCategory, added for normalization exercise in M2)
+- manufacturer (referenced by PlatformConsole, added for normalization exercise in M2)
+*/ 
+
+
+
+
 async function initiateDemotable() {
     return await withOracleDB(async (connection) => {
         try {
