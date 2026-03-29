@@ -76,9 +76,11 @@ async function testOracleConnection() {
     });
 }
 
-async function fetchDemotableFromDb() {
+async function fetchAllGamesFromDB() {
     return await withOracleDB(async (connection) => {
-        const result = await connection.execute('SELECT * FROM DEMOTABLE');
+        const result = await connection.execute(
+            `SELECT name, TO_CHAR(releaseDate,'YYYY-MM-DD'), genre, developer FROM Game ORDER BY name`
+        );
         return result.rows;
     }).catch(() => {
         return [];
@@ -144,7 +146,7 @@ async function countDemotable() {
 
 module.exports = {
     testOracleConnection,
-    fetchDemotableFromDb,
+    fetchAllGamesFromDB,
     initiateDemotable, 
     insertDemotable, 
     updateNameDemotable, 

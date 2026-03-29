@@ -15,8 +15,8 @@ router.get('/check-db-connection', async (req, res) => {
     }
 });
 
-router.get('/demotable', async (req, res) => {
-    const tableContent = await appService.fetchDemotableFromDb();
+router.get('/games', async (req, res) => {
+    const tableContent = await appService.fetchAllGamesFromDB();
     res.json({data: tableContent});
 });
 
