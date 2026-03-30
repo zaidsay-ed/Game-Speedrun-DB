@@ -36,139 +36,151 @@ async function checkDbConnection() {
     });
 }
 
-// Fetches data from the demotable and displays it.
-async function fetchAndDisplayUsers() {
-    const tableElement = document.getElementById('demotable');
-    const tableBody = tableElement.querySelector('tbody');
+function showMsg(elementId, text, invalid = false) {
+    const element = document.getElementById(elementId);
+    element.textContent = text;
+    element.style.color = invalid ? 'red' : 'green';
+}
 
-    const response = await fetch('/games', {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const demotableContent = responseData.data;
-
-    // Always clear old, already fetched data before new fetching process.
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    demotableContent.forEach(user => {
-        const row = tableBody.insertRow();
-        user.forEach((field, index) => {
-            const cell = row.insertCell(index);
-            cell.textContent = field;
+function populateTable(tableId, rows) {
+    const tbody = document.querySelector(`#${tableId} tbody`);
+    tbody.innerHTML = '';
+    rows.forEach(row => {
+        const tr = tbody.insertRow();
+        row.forEach((cell, i) => {
+            tr.insertCell(i).textContent = cell !== null ? cell : '-';
         });
     });
 }
 
-// This function resets or initializes the demotable.
-async function resetDemotable() {
-    const response = await fetch("/initiate-demotable", {
-        method: 'POST'
-    });
-    const responseData = await response.json();
-
-    if (responseData.success) {
-        const messageElement = document.getElementById('resetResultMsg');
-        messageElement.textContent = "demotable initiated successfully!";
-        fetchTableData();
-    } else {
-        alert("Error initiating table!");
-    }
+async function fetchGames() {
+    const res = await fetch('/games');
+    const json = await res.json();
+    populateTable('gamesTable', json.data);
+    populateDeleteGameDropdown(json.data);
 }
 
-// Inserts new records into the demotable.
-async function insertDemotable(event) {
+async function fetchSpeedruns() {
+    const res = await fetch('/speedruns');
+    const json = await res.json();
+    populateTable('speedrunsTable', json.data);
+}
+
+async function fetchUsers() {
+    const res = await fetch('/website-users');
+    const json = await res.json();
+    populateTable('usersTable', json.data);
+}
+
+function refreshAllTables() {
+    fetchGames();
+    fetchSpeedruns();
+    fetchUsers();
+}
+
+async function loadInsertFormData() {
+    const res = await fetch('/form-data');
+    const json = await res.json();
+    if (!json.success) return;
+
+    const { speedrunners, users, categories, platforms } = json.data;
+
+    document.getElementById('ins-speedrunnerID').innerHTML =
+        speedrunners.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+
+    document.getElementById('upd-userID').innerHTML =
+        users.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+        
+    // todo is there a better way to do this? encodeURIComponent(JSON.stringify()) seems excessive tbh - rob
+    document.getElementById('ins-category').innerHTML =
+        categories.map(([gameName, gameReleaseDate, categoryName]) => `<option value="${encodeURIComponent(JSON.stringify({gameName, gameReleaseDate, categoryName}))}">${gameName} - ${categoryName}</option>`).join('');
+
+
+    document.getElementById('ins-platformID').innerHTML = 
+        `<option value="">None</option>` + 
+        platforms.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+
+}
+
+async function insertSpeedrun(event) {
     event.preventDefault();
-
-    const idValue = document.getElementById('insertId').value;
-    const nameValue = document.getElementById('insertName').value;
-
-    const response = await fetch('/insert-demotable', {
+    const {gameName, gameReleaseDate, categoryName} = JSON.parse(decodeURIComponent(document.getElementById('ins-category').value));
+    const body = {
+        time: document.getElementById('ins-time').value,
+        verified: document.getElementById('ins-verified').value,
+        userID: document.getElementById('ins-speedrunnerID').value,
+        categoryName, gameName, gameReleaseDate,
+        platformID: document.getElementById('ins-platformID').value || null
+    };
+    const res = await fetch('/insert-speedrun', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            id: idValue,
-            name: nameValue
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
     });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('insertResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Data inserted successfully!";
-        fetchTableData();
+    const data = await res.json();
+    if (data.success) {
+        showMsg('insertSpeedrunMsg', 'Speedrun inserted successfully!');
+        document.getElementById('insertSpeedrunForm').reset();
+        refreshAllTables();
     } else {
-        messageElement.textContent = "Error inserting data!";
+        showMsg('insertSpeedrunMsg', 'Insert failed.', true);
     }
 }
 
-// Updates names in the demotable.
-async function updateNameDemotable(event) {
+async function updateWebsiteUser(event) {
     event.preventDefault();
-
-    const oldNameValue = document.getElementById('updateOldName').value;
-    const newNameValue = document.getElementById('updateNewName').value;
-
-    const response = await fetch('/update-name-demotable', {
+    const body = {
+        userID: document.getElementById('upd-userID').value,
+        displayName: document.getElementById('upd-displayName').value,
+        email: document.getElementById('upd-email').value,
+        country: document.getElementById('upd-country').value
+    };
+    const res = await fetch('/update-website-user', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            oldName: oldNameValue,
-            newName: newNameValue
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
     });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('updateNameResultMsg');
-
-    if (responseData.success) {
-        messageElement.textContent = "Name updated successfully!";
-        fetchTableData();
+    const data = await res.json();
+    if (data.success) {
+        showMsg('updateUserMsg', 'User updated successfully!');
+        refreshAllTables();
+        loadInsertFormData();
     } else {
-        messageElement.textContent = "Error updating name!";
+        showMsg('updateUserMsg', 'Update failed.', true);
     }
 }
 
-// Counts rows in the demotable.
-// Modify the function accordingly if using different aggregate functions or procedures.
-async function countDemotable() {
-    const response = await fetch("/count-demotable", {
-        method: 'GET'
-    });
-
-    const responseData = await response.json();
-    const messageElement = document.getElementById('countResultMsg');
-
-    if (responseData.success) {
-        const tupleCount = responseData.count;
-        messageElement.textContent = `The number of tuples in demotable: ${tupleCount}`;
-    } else {
-        alert("Error in count demotable!");
-    }
+function populateDeleteGameDropdown(games) {
+    document.getElementById('del-gameSelect').innerHTML =
+        games.map(([name, releaseDate]) => `<option value="${encodeURIComponent(JSON.stringify({name, releaseDate}))}">${name} (${releaseDate})</option>`).join('');
 }
 
+async function deleteGame() {
+    const {name, releaseDate} = JSON.parse(decodeURIComponent(document.getElementById('del-gameSelect').value));
+    if (!confirm(`Delete "${name}"? This will cascade-delete all related data.`)) return;
+
+    const res = await fetch('/delete-game', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, releaseDate })
+    });
+    const data = await res.json();
+    if (data.success) {
+        showMsg('deleteGameMsg', `"${name}" deleted.`);
+        refreshAllTables();
+    } else {
+        showMsg('deleteGameMsg', 'Delete failed.', true);
+    }
+}
 
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
 window.onload = function() {
     checkDbConnection();
-    fetchTableData();
-    document.getElementById("resetDemotable").addEventListener("click", resetDemotable);
-    document.getElementById("insertDemotable").addEventListener("submit", insertDemotable);
-    document.getElementById("updataNameDemotable").addEventListener("submit", updateNameDemotable);
-    document.getElementById("countDemotable").addEventListener("click", countDemotable);
+    refreshAllTables();
+    loadInsertFormData();
+    document.getElementById('insertSpeedrunForm').addEventListener('submit', insertSpeedrun);
+    document.getElementById('updateUserForm').addEventListener('submit', updateWebsiteUser);
+    document.getElementById('deleteGameBtn').addEventListener('click', deleteGame);
 };
-
-// General function to refresh the displayed table data. 
-// You can invoke this after any table-modifying operation to keep consistency.
-function fetchTableData() {
-    fetchAndDisplayUsers();
-}

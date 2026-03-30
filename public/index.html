@@ -8,7 +8,7 @@
     <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
     <!-- <link rel="stylesheet" href="styles.css">   -->
 
-    <title>Database Application</title>
+    <title>Speedrun Tracker</title>
 </head>
 <body>
     <!-- ===================================================================================== -->
@@ -24,13 +24,10 @@
 
     <br><hr><br> <!-- ========================================================================= -->
 
-    <!-- Show 'Demotable'. 
-        Data will be fetched and inserted here dynamically using JavaScript. -->
-    <h2>Show Demotable</h2>
-    <table id="demotable" border="1">
+    <h2>Games</h2>
+    <table id="gamesTable" border="1">
         <thead>
             <tr>
-                <!--Table head, need to be adjusted accordingly to align with your own.-->
                 <th>Name</th>
                 <th>Release Date</th>
                 <th>Genre</th>
@@ -41,44 +38,72 @@
         </tbody>
     </table>
 
+    <h2>Speedruns</h2>
+    <table id="speedrunsTable" border="1">
+        <thead>
+            <tr>
+                <th>Run ID</th>
+                <th>Game</th>
+                <th>Category</th>
+                <th>Time</th>
+                <th>Date</th>
+                <th>Verified</th>
+                <th>User ID</th>
+                <th>Platform ID</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <h2>Website Users</h2>
+    <table id="usersTable" border="1">
+        <thead>
+            <tr>
+                <th>User ID</th>
+                <th>Display Name</th>
+                <th>Country</th>
+                <th>Email</th>
+                <th>Join Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
     <br><hr><br> <!-- ========================================================================= -->
 
-    <h2>Reset Demotable</h2>
-    <p>If you wish to reset the table press on the reset button. If this is the first time you're running this page, you MUST use reset</p>
-    <button id="resetDemotable"> reset </button> <br>
-    <!-- A placeholder to display messages related to the reset operation. -->
-    <div id="resetResultMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2> Insert Values into DemoTable </h2>
-    <form id="insertDemotable">
-        ID: <input type="number" id="insertId" placeholder="Enter ID" required> <br><br>
-        Name: <input type="text" id="insertName" placeholder="Enter Name" maxlength="20"> <br><br>
-
+    <h2> Q1: Insert Speedrun </h2>
+    <form id="insertSpeedrunForm">
+        Time: <input type="number" id="ins-time" required> <br><br>
+        Verified: <select id="ins-verified"><option value="N">No</option><option value="Y">Yes</option></select><br><br>
+        Speedrunner: <select id="ins-speedrunnerID"></select><br><br>
+        Category: <select id="ins-category"></select><br><br>
+        Platform: <select id="ins-platformID"></select><br><br>
         <button type="submit"> insert </button> <br>
     </form>
-    <div id="insertResultMsg"></div>
+    <div id="insertSpeedrunMsg"></div>
 
     <br><hr><br> <!-- ========================================================================= -->
 
-    <h2>Update Name in DemoTable</h2>
-    <p>The values are case sensitive and if you enter in the wrong case, the update statement will not do anything.</p>
-    <form id="updataNameDemotable">
-        Old Name: <input type="text" id="updateOldName" placeholder="Enter Old Name" required> <br><br>
-        New Name: <input type="text" id="updateNewName" placeholder="Enter New Name" maxlength="20"> <br><br>
-
-        <button type="submit"> update </button> <br>
+    <h2> Q2: Update Website User </h2>
+    <form id="updateUserForm">
+        User ID: <select id="upd-userID"></select><br><br>
+        New Display Name: <input type="text" id="upd-displayName" placeholder="leave blank to keep"><br><br>
+        New Email: <input type="email" id="upd-email" placeholder="leave blank to keep"><br><br>
+        New Country: <input type="text" id="upd-country" placeholder="leave blank to keep"><br><br>
+        <button type="submit">Update</button>
     </form>
-    <!-- A placeholder to display messages related to the update operation. -->
-    <div id="updateNameResultMsg"></div>
+    <div id="updateUserMsg"></div>
 
     <br><hr><br> <!-- ========================================================================= -->
 
-    <h2>Count the Tuples in DemoTable</h2>
-    <button id="countDemotable"> count </button> <br><br>
-    <!-- A placeholder to display the count result. -->
-    <div id="countResultMsg"></div> <br>
+    <h2> Q3: Delete Game </h2>
+    <select id="del-gameSelect"></select><br><br>
+    <button id="deleteGameBtn">Delete Selected Game</button>
+    <div id="deleteGameMsg"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
 
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->

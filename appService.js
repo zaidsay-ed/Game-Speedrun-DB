@@ -109,16 +109,101 @@ async function fetchAllWebsiteUsersFromDB() {
     });
 }
 
+// afaik, the easiest way to avoid sanitization issues is to just present the user with a limited selection of valid options
+// plus it makes it easier for the user to interface with the query
+// for example, if their game/category isnt present in the database, its immediately obvious, rather than returning failure at submission time
+async function getSubmissionFormData() {
+    return await withOracleDB(async (connection) => {
+        const [speedrunners, users, categories, platforms] = await Promise.all([
+            connection.execute( // fetching the website users that are speedrunners? maybe there's a better way
+                `SELECT wu.userID, wu.displayName
+                FROM WebsiteUser wu
+                WHERE wu.userID IN (SELECT userID FROM Speedrunner)
+                ORDER BY wu.userID`
+            ),
+            connection.execute(
+                `SELECT userID, displayName
+                FROM WebsiteUser
+                ORDER BY userID`
+            ),
+            connection.execute(
+                `SELECT gameName, TO_CHAR(gameReleaseDate,'YYYY-MM-DD'), name 
+                FROM SpeedrunCategory 
+                ORDER BY gameName, name`
+            ),
+            connection.execute(
+                `SELECT platformID, name
+                FROM PlatformConsole 
+                ORDER BY name`
+            )
+        ]);
+        return {
+            speedrunners: speedrunners.rows,
+            users: users.rows,
+            categories: categories.rows,
+            platforms: platforms.rows
+        }
+    }).catch(() => {
+        return [];
+    });
+}
+
 // Query 1 (INSERT)
-// makes the most sense for this to be inserting a speedrun given the website
-// could also be review, but speedrun just feels right
+// Inserts a Speedrun
+async function insertSpeedrun(time, userID, categoryName, gameName, gameReleaseDate, platformID, verified = false) {
+    // realistically, verified should always be false on initial insertion until a mod reviews it, but for debug purposes, since there is no real moderation, it can be true.
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `INSERT INTO Speedrun (runID, time, submissionDate, verified, userID, categoryName, gameName, gameReleaseDate, platformID) 
+            VALUES ((SELECT NVL(MAX(runID), 0) + 1 FROM Speedrun), :time, SYSDATE, :verified, :userID, :categoryName, :gameName, TO_DATE(:gameReleaseDate,'YYYY-MM-DD'), :platformID)`,
+            [time, verified, userID, categoryName, gameName, gameReleaseDate, platformID],
+            { autoCommit: true }
+        );
+        return { success: result.rowsAffected > 0 };
+    }).catch((err) => ({ success: false, error: err.message }));
+};
 
 // Query 2 (UPDATE)
-// probably makes the most sense for a user or review to be updated
-// being an IsA makes it kind of interesting, but I'm pretty confident to change the IsA situation in our current architecture, it would be another INSERT
+// Updates a WebsiteUser
+async function updateWebsiteUser(userID, fields) {
+    const allowedFields = ['country', 'displayName', 'email']; // fields that logically would change
+    const clauses = [];
+    const keys = [];
+
+    for (const key of allowedFields) {
+        if (fields[key] !== undefined && fields[key] !== '') {
+            clauses.push(`${key} = :${key}`);
+            keys.push(fields[key]);
+        }
+    }
+
+    if (clauses.length === 0) return { success: false };
+    keys.push(userID);
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `UPDATE WebsiteUser SET ${clauses.join(', ')} WHERE userID = :userID`,
+            keys,
+            { autoCommit: true }
+        );
+        return { success: result.rowsAffected > 0 };
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Query 3 (DELETE)
-// delete could really apply to anything, but Game seems like the most interesting cascade
+// Delete a Game
+
+async function deleteGame(name, releaseDate) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM Game
+            WHERE name = :name AND releaseDate = TO_DATE(:releaseDate,'YYYY-MM-DD')`,
+            { name, releaseDate },
+            { autoCommit: true }
+        );
+        return { success: result.rowsAffected > 0 };
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Query 4 (SELECTION)
 // this'll probably be for speedruns, given that there's simply the most unique attributes to filter on 
@@ -149,75 +234,21 @@ relations only touched tangentially by queries:
 - officiallyreleasedon (cascade deleted with Game in Q3)
 - versioninfo (referenced by SpeedrunCategory, added for normalization exercise in M2)
 - manufacturer (referenced by PlatformConsole, added for normalization exercise in M2)
-*/ 
-
-
-
-
-async function initiateDemotable() {
-    return await withOracleDB(async (connection) => {
-        try {
-            await connection.execute(`DROP TABLE DEMOTABLE`);
-        } catch(err) {
-            console.log('Table might not exist, proceeding to create...');
-        }
-
-        const result = await connection.execute(`
-            CREATE TABLE DEMOTABLE (
-                id NUMBER PRIMARY KEY,
-                name VARCHAR2(20)
-            )
-        `);
-        return true;
-    }).catch(() => {
-        return false;
-    });
-}
-
-async function insertDemotable(id, name) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO DEMOTABLE (id, name) VALUES (:id, :name)`,
-            [id, name],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
-}
-
-async function updateNameDemotable(oldName, newName) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `UPDATE DEMOTABLE SET name=:newName where name=:oldName`,
-            [newName, oldName],
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(() => {
-        return false;
-    });
-}
-
-async function countDemotable() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute('SELECT Count(*) FROM DEMOTABLE');
-        return result.rows[0][0];
-    }).catch(() => {
-        return -1;
-    });
-}
+*/
 
 module.exports = {
     testOracleConnection,
+
+    // show functions
     fetchAllGamesFromDB,
     fetchAllWebsiteUsersFromDB,
     fetchAllSpeedrunsFromDB,
-    initiateDemotable, 
-    insertDemotable, 
-    updateNameDemotable, 
-    countDemotable
+
+    getSubmissionFormData,
+    // query 1
+    insertSpeedrun,
+    // query 2
+    updateWebsiteUser,
+    // query 3
+    deleteGame
 };

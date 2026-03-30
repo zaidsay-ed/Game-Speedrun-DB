@@ -30,48 +30,45 @@ router.get('/website-users', async (req, res) => {
     res.json({data: tableContent});
 });
 
-router.post("/initiate-demotable", async (req, res) => {
-    const initiateResult = await appService.initiateDemotable();
-    if (initiateResult) {
-        res.json({ success: true });
+router.get("/form-data", async (req, res) => {
+    const data = await appService.getSubmissionFormData();
+    if (data) {
+        res.json({ success: true, data });
     } else {
         res.status(500).json({ success: false });
     }
 });
 
-router.post("/insert-demotable", async (req, res) => {
-    const { id, name } = req.body;
-    const insertResult = await appService.insertDemotable(id, name);
-    if (insertResult) {
-        res.json({ success: true });
-    } else {
-        res.status(500).json({ success: false });
-    }
+// query 1
+router.post("/insert-speedrun", async (req, res) => {
+    const { time, verified, userID, categoryName, gameName, gameReleaseDate, platformID } = req.body;
+    // todo validate fields - rob
+    const result = await appService.insertSpeedrun(
+        parseInt(time), parseInt(userID), categoryName,
+        gameName, gameReleaseDate, platformID ? parseInt(platformID) : null, verified || 'N'
+    );
+    res.json(result);
 });
 
-router.post("/update-name-demotable", async (req, res) => {
-    const { oldName, newName } = req.body;
-    const updateResult = await appService.updateNameDemotable(oldName, newName);
-    if (updateResult) {
-        res.json({ success: true });
-    } else {
-        res.status(500).json({ success: false });
-    }
+// query 2
+router.post('/update-website-user', async (req, res) => {
+    const { userID, country, displayName, email } = req.body;
+    if (!userID) return res.status(400).json({ success: false });
+    const result = await appService.updateWebsiteUser(
+        parseInt(userID), 
+        { country, displayName, email }
+    );
+    res.json(result);
 });
 
-router.get('/count-demotable', async (req, res) => {
-    const tableCount = await appService.countDemotable();
-    if (tableCount >= 0) {
-        res.json({ 
-            success: true,  
-            count: tableCount
-        });
-    } else {
-        res.status(500).json({ 
-            success: false, 
-            count: tableCount
-        });
-    }
+// query 3
+router.delete('/delete-game', async (req, res) => {
+    const { name, releaseDate } = req.body;
+    if (!name || !releaseDate) {
+        return res.status(400).json({ success: false });
+    } 
+    const result = await appService.deleteGame( name, releaseDate );
+    res.json(result);
 });
 
 
