@@ -234,7 +234,22 @@ async function gameReviewStats() {
 
 
 // Query 8 (Aggregation with HAVING)
-// grouping Speedrun by gameName, filtering with HAVING COUNT(*) > 1 on verified runs only
+// grouping Speedrun by gameName, releaseDate and genre, filtering with HAVING COUNT(*) > 1 on verified runs only 
+async function fetchVerifiedGames() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT GAMENAME, GENRE, GAMERELEASEDATE from SPEEDRUN
+            JOIN GAME
+                ON name = GAMENAME 
+                AND RELEASEDATE = GAMERELEASEDATE
+            WHERE VERIFIED = 'Y'
+            GROUP BY GAMENAME, GENRE, GAMERELEASEDATE
+            HAVING count(*) > 1`
+        );
+
+        return result.rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Query 9 (Nested aggregation with GROUP BY)
 // finds games whose total run count exceeds the average run count across all games
