@@ -217,7 +217,7 @@ async function deleteGame(name, releaseDate) {
 // Hard-coded Queries
 // Query 7 (Aggregation with GROUP BY)
 // grouping Review by gameName to get average rating, highest rating, lowest rating, and review count
-async function gameReviewStats() {
+async function showReviewStats() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `Select  GAMENAME, 
@@ -280,5 +280,10 @@ module.exports = {
     // query 2
     updateWebsiteUser,
     // query 3
-    deleteGame
+    deleteGame,
+
+    //query 7
+    showReviewStats,
+    //query 8
+    fetchVerifiedGames
 };
