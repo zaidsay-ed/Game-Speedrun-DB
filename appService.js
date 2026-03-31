@@ -322,6 +322,20 @@ async function fetchVerifiedGames() {
 
 // Query 9 (Nested aggregation with GROUP BY)
 // finds games whose total run count exceeds the average run count across all games
+async function fetchAboveAvgRunGames() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT GAMENAME FROM SPEEDRUN
+            GROUP BY GAMENAME
+            HAVING count(*) > (SELECT avg (runcount)
+                                    FROM (SELECT count(*) AS runcount
+                                            FROM SPEEDRUN
+                                            GROUP BY GAMENAME))`
+        );
+
+        return result.rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Query 10 (Division)
 // finds moderators who oversee every single game in the database
@@ -359,5 +373,7 @@ module.exports = {
     //query 7
     showReviewStats,
     //query 8
-    fetchVerifiedGames
+    fetchVerifiedGames,
+    //query 9
+    fetchAboveAvgRunGames
 };

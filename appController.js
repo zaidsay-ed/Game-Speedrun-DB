@@ -92,4 +92,22 @@ router.post('/runners-by-game', async (req, res) => {
     res.json(result);
 });
 
+// query 7
+router.post('/review-stats', async (req, res) => {
+    const result = await appService.showReviewStats();
+    res.json(result);
+});
+
+// query 8
+router.post('/get-verifiedGames', async (req, res) => {
+    const result = await appService.fetchVerifiedGames();
+    res.json(result);
+});
+
+// query 9
+router.post('/get-verifiedGames', async (req, res) => {
+    const result = await appService.fetchAboveAvgRunGames();
+    res.json(result);
+});
+
 module.exports = router;
