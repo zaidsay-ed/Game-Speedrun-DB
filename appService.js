@@ -208,14 +208,7 @@ async function deleteGame(name, releaseDate) {
 // Query 4 (SELECTION)
 // this'll probably be for speedruns, given that there's simply the most unique attributes to filter on 
 async function selectSpeedruns(conditions) {
-    const allowedFields = {
-        time: 'time',
-        submissionDate: 'submissionDate',
-        verified: 'verified',
-        gameName: 'gameName',
-        categoryName: 'categoryName',
-        platformID: 'platformID'
-    };
+    const allowedFields = ['time', 'submissionDate', 'verified', 'gameName', 'categoryName', 'platformID'];
     const allowedOperators = ['=', '!=', '<', '<=', '>', '>='];
 
     const clauses = [];
@@ -223,28 +216,20 @@ async function selectSpeedruns(conditions) {
 
     for (let i = 0; i < conditions.length; i++) {
         const { connector, field, operator, value } = conditions[i]; // connector is ignored on the first one but its easier to just always include something
-        if (!allowedFields[field] || !allowedOperators.includes(operator)) return { success: false };
+        if (!allowedFields.includes(field) || !allowedOperators.includes(operator)) return { success: false };
         // todo: this could maybe be a bit more exhaustive, like, assert strings only have = or != and vice versa, but its not necessary really depending on front end
         
-        let clause;
-        if (i !== 0) clause = `${connector === 'OR' ? 'OR' : 'AND'} ${allowedFields[field]} ${operator} :val${i}`;
-        else         clause = `${allowedFields[field]} ${operator} :val${i}`;
-
-        clauses.push(clause);
+        clauses.push(`${i > 0 ? (connector === 'OR' ? 'OR' : 'AND') + ' ' : ''}${field} ${operator} :val${i}`);
         keys.push(value);
     }
 
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
             `SELECT runID, gameName, categoryName, time, TO_CHAR(submissionDate,'YYYY-MM-DD'), verified, platformID
-             FROM Speedrun ${clauses.length > 0 ? `WHERE ${clauses.join(' ')}` : ''} ORDER BY time`, // not sure if there's some way to just say WHERE (*) and just negate the where but I guess this suffices
+             FROM Speedrun ${clauses.length > 0 ? `WHERE ${clauses.join(' ')}` : ''} ORDER BY time`,
             keys
         );
-        return { 
-            success: true, 
-            rows: result.rows,
-            columns: ['Run ID', 'Game', 'Category', 'Time (s)', 'Date', 'Verified', 'Platform ID']
-        };
+        return { success: true, rows: result.rows, columns: ['Run ID', 'Game', 'Category', 'Time (s)', 'Date', 'Verified', 'Platform ID'] };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
