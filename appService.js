@@ -301,9 +301,39 @@ async function joinRunnersByGame(gameName) {
 // Hard-coded Queries
 // Query 7 (Aggregation with GROUP BY)
 // grouping Review by gameName to get average rating, highest rating, lowest rating, and review count
+async function showReviewStats() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `Select  GAMENAME, 
+            Max(RATING) as maxRating,
+            MIN(RATING) as minRating, 
+            Count(REVIEWID) as reviewCount,
+            AVG(RATING) as avgRating
+            FROM REVIEW
+            GROUP BY GAMENAME`
+        );
+        return result.rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
+
 
 // Query 8 (Aggregation with HAVING)
-// grouping Speedrun by gameName, filtering with HAVING COUNT(*) > 1 on verified runs only
+// grouping Speedrun by gameName, releaseDate and genre, filtering with HAVING COUNT(*) > 1 on verified runs only 
+async function fetchVerifiedGames() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT GAMENAME, GENRE, GAMERELEASEDATE from SPEEDRUN
+            JOIN GAME
+                ON name = GAMENAME 
+                AND RELEASEDATE = GAMERELEASEDATE
+            WHERE VERIFIED = 'Y'
+            GROUP BY GAMENAME, GENRE, GAMERELEASEDATE
+            HAVING count(*) > 1`
+        );
+
+        return result.rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Query 9 (Nested aggregation with GROUP BY)
 // finds games whose total run count exceeds the average run count across all games
@@ -341,4 +371,8 @@ module.exports = {
     projectGame,
     // query 6
     joinRunnersByGame,
+    //query 7
+    showReviewStats,
+    //query 8
+    fetchVerifiedGames
 };
