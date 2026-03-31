@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
@@ -10,12 +11,13 @@
 
     <title>Speedrun Tracker</title>
 </head>
+
 <body>
     <!-- ===================================================================================== -->
     <!-- Display the current status of the database connection. 
          !!HERE TO HELP U DEBUGGING, NOT REQUIRED IN YOUR OWN PROJECT!!
          -->
-    <h1>Database Connection Status: 
+    <h1>Database Connection Status:
         <!-- An in-line placeholder to display connection status. -->
         <span id="dbStatus"> </span>
         <!-- A loading GIF, will be hided once get the status. -->
@@ -76,7 +78,10 @@
     <h2> Q1: Insert Speedrun </h2>
     <form id="insertSpeedrunForm">
         Time: <input type="number" id="ins-time" required> <br><br>
-        Verified: <select id="ins-verified"><option value="N">No</option><option value="Y">Yes</option></select><br><br>
+        Verified: <select id="ins-verified">
+            <option value="N">No</option>
+            <option value="Y">Yes</option>
+        </select><br><br>
         Speedrunner: <select id="ins-speedrunnerID"></select><br><br>
         Category: <select id="ins-category"></select><br><br>
         Platform: <select id="ins-platformID"></select><br><br>
@@ -105,8 +110,54 @@
 
     <br><hr><br> <!-- ========================================================================= -->
 
+    <h2>Q4: Filter Speedruns</h2>
+    <div id="conditionBuilder"></div>
+    <button type="button" onclick="addCondition('AND')">AND</button>
+    <button type="button" onclick="addCondition('OR')">OR</button>
+    <br><br>
+    <button type="button" id="runSelectionBtn">Search</button>
+    <button type="button" id="clearConditionsBtn">Clear</button>
+    <div id="selectionMsg"></div>
+    <div id="selectionResults"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <h2>Q5: Browse Game Info</h2>
+    <!--
+        todo honestly this might count for the final product but I kind of think 
+        Q4 and the table at the top can be combined. Also checkboxes look lame, not
+        sure if there's a better way.
+    -->
+    <div id="columnSelector">
+        <label><input type="checkbox" value="name" checked> Name</label><br>
+        <label><input type="checkbox" value="releaseDate"> Release Date</label><br>
+        <label><input type="checkbox" value="genre" checked> Genre</label><br>
+        <label><input type="checkbox" value="developer"> Developer</label><br>
+        <label><input type="checkbox" value="franchiseName"> Franchise</label><br>
+        <label><input type="checkbox" value="esrbRating"> ESRB Rating</label><br>
+    </div>
+    <br>
+    <button type="button" id="runProjectionBtn">Show Columns</button>
+    <div id="projectionMsg"></div>
+    <!-- todo maybe pretty this bit up a bit? it looks weirdly dense and there's no title on the table -->
+    <div id="projectionResults"></div>
+
+    <br><hr><br> <!-- ========================================================================= -->
+
+    <h2>Q6: Runners by Game</h2>
+    <select id="join-gameSelect"></select><br><br>
+    <button type="button" id="runJoinBtn">Find Runners</button>
+    <div id="joinMsg"></div>
+    <!--todo same as Q5, looks weirdly dense and could use a title -->
+    <div id="joinResults"></div>
+
+
+    <!--big todo: maybe we could try to make the site a bit denser instead of the kind of debug-esque stack of queries. -->
+    <!--also some of the fields (like speedrunner name on insertion) feel out of place for a real website -->
+    <!--maybe once every query is working and debugged we could pretty things up a bit idk -->
     <!-- ===================================================================================== -->
     <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
     <script src="scripts.js"></script>
 </body>
+
 </html>

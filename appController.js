@@ -71,5 +71,25 @@ router.delete('/delete-game', async (req, res) => {
     res.json(result);
 });
 
+// query 4
+router.post('/select-speedruns', async (req, res) => {
+    const { conditions } = req.body;
+    const result = await appService.selectSpeedruns(conditions || []);
+    res.json(result);
+});
+
+// query 5
+router.post('/project-game', async (req, res) => {
+    const { columns } = req.body;
+    const result = await appService.projectGame(columns);
+    res.json(result);
+});
+
+// query 6
+router.post('/runners-by-game', async (req, res) => {
+    const { gameName } = req.body;
+    const result = await appService.joinRunnersByGame(gameName);
+    res.json(result);
+});
 
 module.exports = router;
