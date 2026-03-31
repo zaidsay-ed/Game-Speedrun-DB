@@ -207,12 +207,96 @@ async function deleteGame(name, releaseDate) {
 
 // Query 4 (SELECTION)
 // this'll probably be for speedruns, given that there's simply the most unique attributes to filter on 
+async function selectSpeedruns(conditions) {
+    const allowedFields = {
+        time: 'time',
+        submissionDate: 'submissionDate',
+        verified: 'verified',
+        gameName: 'gameName',
+        categoryName: 'categoryName',
+        platformID: 'platformID'
+    };
+    const allowedOperators = ['=', '!=', '<', '<=', '>', '>='];
+
+    const clauses = [];
+    const keys = [];
+
+    for (let i = 0; i < conditions.length; i++) {
+        const { connector, field, operator, value } = conditions[i]; // connector is ignored on the first one but its easier to just always include something
+        if (!allowedFields[field] || !allowedOperators.includes(operator)) return { success: false };
+        // todo: this could maybe be a bit more exhaustive, like, assert strings only have = or != and vice versa, but its not necessary really depending on front end
+        
+        let clause;
+        if (i !== 0) clause = `${connector === 'OR' ? 'OR' : 'AND'} ${allowedFields[field]} ${operator} :val${i}`;
+        else         clause = `${allowedFields[field]} ${operator} :val${i}`;
+
+        clauses.push(clause);
+        keys.push(value);
+    }
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT runID, gameName, categoryName, time, TO_CHAR(submissionDate,'YYYY-MM-DD'), verified, platformID
+             FROM Speedrun ${clauses.length > 0 ? `WHERE ${clauses.join(' ')}` : ''} ORDER BY time`, // not sure if there's some way to just say WHERE (*) and just negate the where but I guess this suffices
+            keys
+        );
+        return { 
+            success: true, 
+            rows: result.rows,
+            columns: ['Run ID', 'Game', 'Category', 'Time (s)', 'Date', 'Verified', 'Platform ID']
+        };
+    }).catch((err) => ({ success: false, error: err.message }));
+}
+
 
 // Query 5 (PROJECTION)
 // this'll probably be for games, given that it has multiple columns a user could reasonably be assumed to want to reorder
+async function projectGame(columns) {
+    const allowedFields = ['name', 'releaseDate', 'genre', 'developer', 'franchiseName', 'esrbRating'];
+    const columnLabels = {
+        name: 'Name',
+        releaseDate: 'Release Date',
+        genre: 'Genre',
+        developer: 'Developer',
+        franchiseName: 'Franchise',
+        esrbRating: 'ESRB Rating'
+    };
+
+    for (const col of columns) {
+        if (!allowedFields.includes(col)) return { success: false };
+    }
+    if (columns.length === 0) return { success: false };
+    const selectedColumns = columns.map(col =>
+        col === 'releaseDate' ? `TO_CHAR(releaseDate,'YYYY-MM-DD')` : col
+    );
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT ${selectedColumns.join(', ')} FROM Game ORDER BY name`
+        );
+        return { success: true, rows: result.rows, columns: columns.map(c => columnLabels[c]) };
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Query 6 (JOIN)
-// many options here, speedruns + websiteusers probably makes the most sense (find the name of every speedrunner who runs this game)
+// many options here, games + websiteusers probably makes the most sense (find the name of every speedrunner who runs this game)
+async function joinRunnersByGame(gameName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT DISTINCT wu.displayName, wu.country, wu.email
+            FROM Speedrun sr
+            JOIN WebsiteUser wu ON sr.userID = wu.userID
+            WHERE sr.gameName = :gameName
+            ORDER BY wu.displayName`,
+            { gameName }
+        );
+        return {
+            success: true,
+            rows: result.rows,
+            columns: ['Display Name', 'Country', 'Email']
+        };
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 // Hard-coded Queries
 // Query 7 (Aggregation with GROUP BY)
@@ -250,5 +334,11 @@ module.exports = {
     // query 2
     updateWebsiteUser,
     // query 3
-    deleteGame
+    deleteGame,
+    // query 4
+    selectSpeedruns,
+    // query 5
+    projectGame,
+    // query 6
+    joinRunnersByGame,
 };

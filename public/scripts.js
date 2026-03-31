@@ -53,11 +53,22 @@ function populateTable(tableId, rows) {
     });
 }
 
+function populateDeleteGameDropdown(games) {
+    document.getElementById('del-gameSelect').innerHTML =
+        games.map(([name, releaseDate]) => `<option value="${encodeURIComponent(JSON.stringify({name, releaseDate}))}">${name} (${releaseDate})</option>`).join('');
+}
+
+function populateJoinGameDropdown(games) {
+    document.getElementById('join-gameSelect').innerHTML =
+        games.map(([name]) => `<option value="${name}">${name}</option>`).join('');
+}
+
 async function fetchGames() {
     const res = await fetch('/games');
     const json = await res.json();
     populateTable('gamesTable', json.data);
     populateDeleteGameDropdown(json.data);
+    populateJoinGameDropdown(json.data);
 }
 
 async function fetchSpeedruns() {
@@ -88,10 +99,11 @@ async function loadInsertFormData() {
     document.getElementById('ins-speedrunnerID').innerHTML =
         speedrunners.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
 
+    // tbh I should probably make this its own function like join/delete game dropdowns but it works like this already so... todo?
     document.getElementById('upd-userID').innerHTML =
         users.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
         
-    // todo is there a better way to do this? encodeURIComponent(JSON.stringify()) seems excessive tbh - rob
+    // todo is there a better way to do this? encodeURIComponent(JSON.stringify()) seems excessive tbh
     document.getElementById('ins-category').innerHTML =
         categories.map(([gameName, gameReleaseDate, categoryName]) => `<option value="${encodeURIComponent(JSON.stringify({gameName, gameReleaseDate, categoryName}))}">${gameName} - ${categoryName}</option>`).join('');
 
@@ -150,11 +162,6 @@ async function updateWebsiteUser(event) {
     }
 }
 
-function populateDeleteGameDropdown(games) {
-    document.getElementById('del-gameSelect').innerHTML =
-        games.map(([name, releaseDate]) => `<option value="${encodeURIComponent(JSON.stringify({name, releaseDate}))}">${name} (${releaseDate})</option>`).join('');
-}
-
 async function deleteGame() {
     const {name, releaseDate} = JSON.parse(decodeURIComponent(document.getElementById('del-gameSelect').value));
     if (!confirm(`Delete "${name}"? This will cascade-delete all related data.`)) return;
@@ -173,6 +180,132 @@ async function deleteGame() {
     }
 }
 
+const SELECTION_FIELDS = ['time', 'submissionDate', 'verified', 'gameName', 'categoryName', 'platformID']; 
+// I just noticed these show up in the drop down in camel case, its quite late, but TODO I gotta fix that tmr
+// that whole thing is kind of codey in general so maybe I'll just rework it
+const SELECTION_OPERATIONS = ['=', '!=', '<', '<=', '>', '>=']; 
+// I believe these all work on strings in SQL (inlcuding Oracle), but if there are any extra things I missed, feel free to add em
+// TODO also a tmr fix, but 1. theres a bug for the date field, and also maybe theres a way to do substrings or ignore case?
+let conditionCount = 0;
+
+function addCondition(connector) {
+    conditionCount++;
+    const builder = document.getElementById('conditionBuilder');
+    const row = document.createElement('div');
+    row.id = `condition-${conditionCount}`;
+
+    const connectorLabel = builder.children.length === 0 ? '<strong>WHERE</strong>' : `<strong>${connector}</strong>`;
+
+    row.innerHTML = 
+        `${connectorLabel}
+        <select class="cond-field"> ${SELECTION_FIELDS.map(f => `<option value="${f}">${f}</option>`).join('')} </select>
+        <select class="cond-op"> ${SELECTION_OPERATIONS.map(op => `<option value="${op}">${op}</option>`).join('')} </select>
+        <input type="text" class="cond-value" placeholder="value">
+        <button type="button" onclick="document.getElementById('condition-${conditionCount}').remove()">✕</button>`;
+        // I *think* U+2715 (the ✕) should run on pretty much any computer, but if not todo turn this back to x (even though it looks kinda weird)
+        // maybe a proper icon would work better
+    row.dataset.connector = connector;
+    builder.appendChild(row);
+}
+
+function clearConditions() {
+    document.getElementById('conditionBuilder').innerHTML = '';
+    document.getElementById('selectionResults').innerHTML = '';
+    conditionCount = 0;
+}
+
+async function runSelectionQuery() {
+    const rows = document.querySelectorAll('#conditionBuilder div');
+    const conditions = Array.from(rows).map((row, i) => ({
+        connector: i === 0 ? 'AND' : row.dataset.connector,
+        field: row.querySelector('.cond-field').value,
+        operator: row.querySelector('.cond-op').value,
+        value: row.querySelector('.cond-value').value
+    }));
+
+    const res = await fetch('/select-speedruns', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conditions })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('selectionMsg', `${data.rows.length} result(s) found.`);
+        renderResultTable('selectionResults', data.columns, data.rows);
+    } else {
+        showMsg('joinMsg', 'Query failed.', true);
+    }
+}
+
+async function runProjectionQuery() {
+    const columns = Array.from(document.querySelectorAll('#columnSelector input:checked')).map(e => e.value);
+
+    const res = await fetch('/project-game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ columns })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('projectionMsg', `Showing ${columns.length} column(s).`);
+        renderResultTable('projectionResults', data.columns, data.rows);
+    } else {
+        showMsg('projectionMsg', 'Query failed.', true);
+    }
+}
+
+async function runJoinQuery() {
+    const gameName = document.getElementById('join-gameSelect').value;
+
+    const res = await fetch('/runners-by-game', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gameName })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('joinMsg', `${data.rows.length} run(s) found for "${gameName}".`);
+        renderResultTable('joinResults', data.columns, data.rows);
+    } else {
+        showMsg('joinMsg', 'Query failed.', true);
+    }
+}
+
+// pretty generic helper for rendering our results in debug, but I think maybe this should be 
+// shifted over to a static table per query table with better tuned formatting for each individual query at some point
+function renderResultTable(containerId, columns, rows) {
+    const container = document.getElementById(containerId);
+    if (!rows || rows.length === 0) {
+        container.innerHTML = '<p>No results found.</p>';
+        return;
+    }
+    const table = document.createElement('table');
+    table.setAttribute('border', '1');
+    const thead = table.createTHead();
+    const headerRow = thead.insertRow();
+    columns.forEach(col => {
+        const th = document.createElement('th');
+        th.textContent = col;
+        headerRow.appendChild(th);
+    });
+    const tbody = table.createTBody();
+    rows.forEach(row => {
+        const tr = tbody.insertRow();
+        row.forEach(cell => {
+            const td = tr.insertCell();
+            td.textContent = cell !== null ? cell : '-';
+        });
+    });
+    container.innerHTML = '';
+    container.appendChild(table);
+}
+
 // ---------------------------------------------------------------
 // Initializes the webpage functionalities.
 // Add or remove event listeners based on the desired functionalities.
@@ -180,7 +313,12 @@ window.onload = function() {
     checkDbConnection();
     refreshAllTables();
     loadInsertFormData();
+    addCondition('AND');
     document.getElementById('insertSpeedrunForm').addEventListener('submit', insertSpeedrun);
     document.getElementById('updateUserForm').addEventListener('submit', updateWebsiteUser);
     document.getElementById('deleteGameBtn').addEventListener('click', deleteGame);
+    document.getElementById('runSelectionBtn').addEventListener('click', runSelectionQuery);
+    document.getElementById('clearConditionsBtn').addEventListener('click', clearConditions);
+    document.getElementById('runProjectionBtn').addEventListener('click', runProjectionQuery);
+    document.getElementById('runJoinBtn').addEventListener('click', runJoinQuery);
 };
