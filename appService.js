@@ -217,6 +217,21 @@ async function deleteGame(name, releaseDate) {
 // Hard-coded Queries
 // Query 7 (Aggregation with GROUP BY)
 // grouping Review by gameName to get average rating, highest rating, lowest rating, and review count
+async function gameReviewStats() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `Select  GAMENAME, 
+            Max(RATING) as maxRating,
+            MIN(RATING) as minRating, 
+            Count(REVIEWID) as reviewCount,
+            AVG(RATING) as avgRating
+            FROM REVIEW
+            GROUP BY GAMENAME`
+        );
+        return result.rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
+
 
 // Query 8 (Aggregation with HAVING)
 // grouping Speedrun by gameName, filtering with HAVING COUNT(*) > 1 on verified runs only
