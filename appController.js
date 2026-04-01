@@ -99,14 +99,20 @@ router.post('/review-stats', async (req, res) => {
 });
 
 // query 8
-router.post('/get-verifiedGames', async (req, res) => {
+router.post('/verified-runs', async (req, res) => {
     const result = await appService.fetchVerifiedGames();
     res.json(result);
 });
 
 // query 9
-router.post('/get-verifiedGames', async (req, res) => {
+router.post('/above-avg-runs', async (req, res) => {
     const result = await appService.fetchAboveAvgRunGames();
+    res.json(result);
+});
+
+// query 10
+router.post('/mod-every-game', async (req, res) => {
+    const result = await appService.fetchModEveryGame();
     res.json(result);
 });
 

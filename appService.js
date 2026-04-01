@@ -339,6 +339,25 @@ async function fetchAboveAvgRunGames() {
 
 // Query 10 (Division)
 // finds moderators who oversee every single game in the database
+async function fetchModEveryGame() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT USERID FROM MODERATOR m
+            WHERE NOT EXISTS (
+                SELECT *
+                FROM GAME g
+                WHERE NOT EXISTS (
+                    SELECT *
+                    FROM OVERSEES o
+                    WHERE o.USERID = m.USERID
+                    and o.GAMENAME = g.NAME
+                    and o.GAMERELEASEDATE = g.RELEASEDATE )
+            )`
+        );
+
+        return result.rows;
+    }).catch((err) => ({ success: false, error: err.message }));
+}
 
 /* 
 relations only touched tangentially by queries:
@@ -375,5 +394,7 @@ module.exports = {
     //query 8
     fetchVerifiedGames,
     //query 9
-    fetchAboveAvgRunGames
+    fetchAboveAvgRunGames,
+    //query 10
+    fetchModEveryGame
 };

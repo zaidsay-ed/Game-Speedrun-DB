@@ -277,6 +277,53 @@ async function runJoinQuery() {
     }
 }
 
+async function runReviewStats() {
+    const res = await fetch('/review-stats', { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('queryMsg', `${data.rows.length} result(s).`);
+        renderResultTable('queryResults', data.columns, data.rows);
+    } else {
+        showMsg('queryMsg', 'Query failed.', true);
+    }
+}
+
+async function runVerifiedRuns() {
+    const res = await fetch('/verified-runs', { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('queryMsg', `${data.rows.length} result(s).`);
+        renderResultTable('queryResults', data.columns, data.rows);
+    } else {
+        showMsg('queryMsg', 'Query failed.', true);
+    }
+}
+
+async function runAboveAverageRuns() {
+    const res = await fetch('/above-average-runs', { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('queryMsg', `${data.rows.length} result(s).`);
+        renderResultTable('queryResults', data.columns, data.rows);
+    } else {
+        showMsg('queryMsg', 'Query failed.', true);
+    }
+}
+
+async function runModeratorsEveryGame() {
+    const res = await fetch('/mod-every-game', { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+        showMsg('queryMsg', `${data.rows.length} result(s).`);
+        renderResultTable('queryResults', data.columns, data.rows);
+    } else {
+        showMsg('queryMsg', 'Query failed.', true);
+    }
+}
 // pretty generic helper for rendering our results in debug, but I think maybe this should be 
 // shifted over to a static table per query table with better tuned formatting for each individual query at some point
 function renderResultTable(containerId, columns, rows) {

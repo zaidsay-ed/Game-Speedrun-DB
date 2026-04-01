@@ -151,7 +151,15 @@
     <!--todo same as Q5, looks weirdly dense and could use a title -->
     <div id="joinResults"></div>
 
+    <h2>Hard Coded Queries</h2>
 
+    <button onclick="runReviewStats()">Show Review Statistics</button>
+    <button onclick="runVerifiedRuns()">Show Games with Multiple Verified Runs</button>
+    <button onclick="runAboveAverageRuns()">Show Games Above Average Run Count</button>
+    <button onclick="runModeratorsEveryGame()">Show Moderators Overseeing All Games</button>
+
+    <h3>Results:</h3>
+    <pre id="output"></pre>
     <!--big todo: maybe we could try to make the site a bit denser instead of the kind of debug-esque stack of queries. -->
     <!--also some of the fields (like speedrunner name on insertion) feel out of place for a real website -->
     <!--maybe once every query is working and debugged we could pretty things up a bit idk -->
