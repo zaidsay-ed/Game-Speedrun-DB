@@ -209,6 +209,7 @@ INSERT INTO PlatformConsole VALUES (2, 'GameCube', 'Home Console', 'Nintendo');
 INSERT INTO PlatformConsole VALUES (3, 'Xbox 360', 'Home Console', 'Microsoft');
 INSERT INTO PlatformConsole VALUES (4, 'PlayStation 2', 'Home Console', 'Sony');
 INSERT INTO PlatformConsole VALUES (5, 'PlayStation 5', 'Home Console', 'Sony');
+INSERT INTO PlatformConsole VALUES (6, 'Nintendo Switch', 'Home Console', 'Nintendo');
 
 INSERT INTO VersionInfo VALUES ('1.0', DATE '1998-11-21');
 INSERT INTO VersionInfo VALUES ('1.1', DATE '1999-01-01');
@@ -227,6 +228,7 @@ INSERT INTO WebsiteUser VALUES (8, 'UK', 'ModMaster2', 'modmaster2@example.com',
 INSERT INTO WebsiteUser VALUES (9, 'Germany', 'RetroPlayer2', 'retro2@example.com', DATE '2023-02-16');
 INSERT INTO WebsiteUser VALUES (10, 'Japan', 'GlitchHunter2', 'glitch2@example.com', DATE '2023-04-21');
 INSERT INTO WebsiteUser VALUES (11, 'Japan', 'boringguy', 'boring@guy.com', DATE '2024-04-21');
+INSERT INTO WebsiteUser VALUES (12, 'France', 'minaflash', 'mina@example.com', DATE '2024-05-02');
 
 INSERT INTO Speedrunner VALUES (1);
 INSERT INTO Speedrunner VALUES (2);
@@ -285,6 +287,8 @@ INSERT INTO Review VALUES (2, 'One of the best games ever made', 10, DATE '2023-
 INSERT INTO Review VALUES (3, 'Legendary FPS campaign', 9, DATE '2023-02-01', 4, 'Halo: Combat Evolved', DATE '2001-11-15');
 INSERT INTO Review VALUES (4, 'Classic RPG masterpiece', 10, DATE '2023-02-05', 5, 'Final Fantasy VII', DATE '1997-01-31');
 INSERT INTO Review VALUES (5, 'Still fun to replay', 8, DATE '2023-03-01', 1, 'Super Mario 64', DATE '1996-06-23');
+INSERT INTO Review VALUES (6, 'Great campaign pacing and memorable missions', 9,DATE '2023-03-10', 2, 'Call of Duty 4: Modern Warfare', DATE '2007-11-05');
+INSERT INTO Review VALUES (7, 'Classic shooter, but some missions feel dated now', 7, DATE '2023-03-12', 6, 'Call of Duty 4: Modern Warfare', DATE '2007-11-05');
 
 INSERT INTO Oversees VALUES (3, 'Super Mario 64', DATE '1996-06-23');
 INSERT INTO Oversees VALUES (3, 'The Legend of Zelda: Ocarina of Time', DATE '1998-11-21');
