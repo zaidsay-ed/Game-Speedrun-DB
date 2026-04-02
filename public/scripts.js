@@ -116,6 +116,10 @@ async function loadInsertFormData() {
 
 async function insertSpeedrun(event) {
     event.preventDefault();
+    if (!document.getElementById('ins-time').value || document.getElementById('ins-time').value <= 0) {
+        showMsg('insertSpeedrunMsg', 'Please enter a valid time in seconds.', true);
+        return;
+    }
     const {gameName, gameReleaseDate, categoryName} = JSON.parse(decodeURIComponent(document.getElementById('ins-category').value));
     const body = {
         time: document.getElementById('ins-time').value,
@@ -135,7 +139,7 @@ async function insertSpeedrun(event) {
         document.getElementById('insertSpeedrunForm').reset();
         refreshAllTables();
     } else {
-        showMsg('insertSpeedrunMsg', 'Insert failed.', true);
+        showMsg('insertSpeedrunMsg', 'Insert failed: ' + (data.error || 'something went wrong'), true);
     }
 }
 
@@ -180,12 +184,16 @@ async function deleteGame() {
     }
 }
 
-const SELECTION_FIELDS = ['time', 'submissionDate', 'verified', 'gameName', 'categoryName', 'platformID']; 
-// I just noticed these show up in the drop down in camel case, its quite late, but TODO I gotta fix that tmr
-// that whole thing is kind of codey in general so maybe I'll just rework it
-const SELECTION_OPERATIONS = ['=', '!=', '<', '<=', '>', '>=']; 
-// I believe these all work on strings in SQL (inlcuding Oracle), but if there are any extra things I missed, feel free to add em
-// TODO also a tmr fix, but 1. theres a bug for the date field, and also maybe theres a way to do substrings or ignore case?
+// filter
+const SELECTION_FIELDS = [
+    {value: 'time', label: 'Time (seconds)'},
+    {value: 'submissionDate', label: 'Submission Date'},
+    {value: 'verified', label: 'Verified (Y/N)'},
+    {value: 'gameName', label: 'Game Name'},
+    {value: 'categoryName', label: 'Category'},
+    {value: 'platformID', label: 'Platform ID'}
+];
+const SELECTION_OPERATIONS = ['=', '!=', '<', '<=', '>', '>='];
 let conditionCount = 0;
 
 function addCondition(connector) {
@@ -193,17 +201,16 @@ function addCondition(connector) {
     const builder = document.getElementById('conditionBuilder');
     const row = document.createElement('div');
     row.id = `condition-${conditionCount}`;
+    row.style.marginBottom = '5px';
 
     const connectorLabel = builder.children.length === 0 ? '<strong>WHERE</strong>' : `<strong>${connector}</strong>`;
 
     row.innerHTML = 
         `${connectorLabel}
-        <select class="cond-field"> ${SELECTION_FIELDS.map(f => `<option value="${f}">${f}</option>`).join('')} </select>
+        <select class="cond-field"> ${SELECTION_FIELDS.map(f => `<option value="${f.value}">${f.label}</option>`).join('')} </select>
         <select class="cond-op"> ${SELECTION_OPERATIONS.map(op => `<option value="${op}">${op}</option>`).join('')} </select>
-        <input type="text" class="cond-value" placeholder="value">
-        <button type="button" onclick="document.getElementById('condition-${conditionCount}').remove()">✕</button>`;
-        // I *think* U+2715 (the ✕) should run on pretty much any computer, but if not todo turn this back to x (even though it looks kinda weird)
-        // maybe a proper icon would work better
+        <input type="text" class="cond-value" placeholder="eg Y, Super Mario 64, 5000">
+        <button type="button" style="padding:4px 8px; font-size:12px;" onclick="document.getElementById('condition-${conditionCount}').remove()">✕</button>`;
     row.dataset.connector = connector;
     builder.appendChild(row);
 }
@@ -216,6 +223,10 @@ function clearConditions() {
 
 async function runSelectionQuery() {
     const rows = document.querySelectorAll('#conditionBuilder div');
+    if (rows.length === 0) {
+        showMsg('selectionMsg', 'Add at least one filter condition.', true);
+        return;
+    }
     const conditions = Array.from(rows).map((row, i) => ({
         connector: i === 0 ? 'AND' : row.dataset.connector,
         field: row.querySelector('.cond-field').value,
@@ -235,13 +246,16 @@ async function runSelectionQuery() {
         showMsg('selectionMsg', `${data.rows.length} result(s) found.`);
         renderResultTable('selectionResults', data.columns, data.rows);
     } else {
-        showMsg('joinMsg', 'Query failed.', true);
+        showMsg('selectionMsg', 'Query failed: ' + (data.error || 'something went wrong'), true);
     }
 }
 
 async function runProjectionQuery() {
     const columns = Array.from(document.querySelectorAll('#columnSelector input:checked')).map(e => e.value);
-
+     if (columns.length === 0) {
+        showMsg('projectionMsg', 'Pick at least one column.', true);
+        return;
+    }
     const res = await fetch('/project-game', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -280,48 +294,40 @@ async function runJoinQuery() {
 async function runReviewStats() {
     const res = await fetch('/review-stats', { method: 'POST' });
     const data = await res.json();
-
-    if (data.success) {
-        showMsg('queryMsg', `${data.rows.length} result(s).`);
-        renderResultTable('queryResults', data.columns, data.rows);
+    if (Array.isArray(data)) {
+        renderResultTable('queryResults', ['Game', 'Max Rating', 'Min Rating', 'Review Count', 'Avg Rating'], data);
     } else {
-        showMsg('queryMsg', 'Query failed.', true);
+        document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
 }
 
 async function runVerifiedRuns() {
     const res = await fetch('/verified-runs', { method: 'POST' });
     const data = await res.json();
-
-    if (data.success) {
-        showMsg('queryMsg', `${data.rows.length} result(s).`);
-        renderResultTable('queryResults', data.columns, data.rows);
+    if (Array.isArray(data)) {
+        renderResultTable('queryResults', ['Game', 'Genre', 'Release Date'], data);
     } else {
-        showMsg('queryMsg', 'Query failed.', true);
+        document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
 }
 
 async function runAboveAverageRuns() {
-    const res = await fetch('/above-average-runs', { method: 'POST' });
+    const res = await fetch('/above-avg-runs', { method: 'POST' });
     const data = await res.json();
-
-    if (data.success) {
-        showMsg('queryMsg', `${data.rows.length} result(s).`);
-        renderResultTable('queryResults', data.columns, data.rows);
+    if (Array.isArray(data)) {
+        renderResultTable('queryResults', ['Game'], data);
     } else {
-        showMsg('queryMsg', 'Query failed.', true);
+        document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
 }
 
 async function runModeratorsEveryGame() {
     const res = await fetch('/mod-every-game', { method: 'POST' });
     const data = await res.json();
-
-    if (data.success) {
-        showMsg('queryMsg', `${data.rows.length} result(s).`);
-        renderResultTable('queryResults', data.columns, data.rows);
+    if (Array.isArray(data)) {
+        renderResultTable('queryResults', ['User ID'], data);
     } else {
-        showMsg('queryMsg', 'Query failed.', true);
+        document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
 }
 // pretty generic helper for rendering our results in debug, but I think maybe this should be 

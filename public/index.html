@@ -7,25 +7,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
-    <!-- <link rel="stylesheet" href="styles.css">   -->
+    <link rel="stylesheet" href="styles.css"> 
 
     <title>Speedrun Tracker</title>
 </head>
 
-<body>
-    <!-- ===================================================================================== -->
-    <!-- Display the current status of the database connection. 
-         !!HERE TO HELP U DEBUGGING, NOT REQUIRED IN YOUR OWN PROJECT!!
-         -->
-    <h1>Database Connection Status:
-        <!-- An in-line placeholder to display connection status. -->
-        <span id="dbStatus"> </span>
-        <!-- A loading GIF, will be hided once get the status. -->
+ <div style="background-color: #111; color: white; padding: 25px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #e74c3c;">
+        <h1 style="margin:0; color:white; font-size:28px;"><span style="font-size:40px;">🎮</span> Speedrun Tracker</h1>
+        <p style="margin:5px 0 0 0; color:#888; font-size:14px;">Track games, submit runs, browse stats</p>
+    </div>
+
+     <p style="color: #666; font-size: 13px;">DB Status: <span id="dbStatus"> </span>
         <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
-    </h1>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
+    </p>
+    <br><hr><br>
     <h2>Games</h2>
     <table id="gamesTable" border="1">
         <thead>
@@ -158,8 +153,8 @@
     <button onclick="runAboveAverageRuns()">Show Games Above Average Run Count</button>
     <button onclick="runModeratorsEveryGame()">Show Moderators Overseeing All Games</button>
 
-    <h3>Results:</h3>
-    <pre id="output"></pre>
+    <div id="queryMsg"></div>
+    <div id="queryResults"></div>
     <!--big todo: maybe we could try to make the site a bit denser instead of the kind of debug-esque stack of queries. -->
     <!--also some of the fields (like speedrunner name on insertion) feel out of place for a real website -->
     <!--maybe once every query is working and debugged we could pretty things up a bit idk -->
