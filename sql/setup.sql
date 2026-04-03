@@ -249,9 +249,12 @@ Insert into Game values ('Halo: Combat Evolved', DATE '2001-11-15', 'First-perso
 Insert into Game values ('Final Fantasy VII', DATE '1997-01-31', 'RPG', 'Square', 'Final Fantasy', 'T');
 
 INSERT INTO SpeedrunCategory VALUES ('Super Mario 64', DATE '1996-06-23', 'Any%', 'Community', 'Beat the game as fast as possible', '1.0');
+INSERT INTO SpeedrunCategory VALUES ('Super Mario 64', DATE '1996-06-23', 'Mario%', 'Community', 'Reach the secret Mario room as fast as possible', '1.0');
+INSERT INTO SpeedrunCategory VALUES ('Super Mario 64', DATE '1996-06-23', 'Glitchless%', 'Community', 'Beat the game as fast as possible (with no glitches)', '1.0');
 INSERT INTO SpeedrunCategory VALUES ('The Legend of Zelda: Ocarina of Time', DATE '1998-11-21', 'Any%', 'Community', 'Fastest completion', '1.0');
 INSERT INTO SpeedrunCategory VALUES ('Call of Duty 4: Modern Warfare', DATE '2007-11-05', 'Campaign Any%', 'Community', 'Fastest campaign completion', '1.0-COD4');
 INSERT INTO SpeedrunCategory VALUES ('Halo: Combat Evolved', DATE '2001-11-15', 'Any%', 'Community', 'Fastest campaign completion', '1.0');
+INSERT INTO SpeedrunCategory VALUES ('Halo: Combat Evolved', DATE '2001-11-15', 'Masterchief%', 'Community', 'Fastest campaign completion of all missions', '1.0');
 INSERT INTO SpeedrunCategory VALUES ('Final Fantasy VII', DATE '1997-01-31', 'Any%', 'Community', 'Fastest story completion', '1.0');
 
 INSERT INTO Speedrun VALUES (1, 3600, DATE '2023-02-10', 'Y', 1, 'Any%', 'Super Mario 64', DATE '1996-06-23', 1);
@@ -264,6 +267,7 @@ INSERT INTO Speedrun VALUES (7, 4900, DATE '2023-09-15', 'Y', 4, 'Any%', 'The Le
 INSERT INTO Speedrun VALUES (8, 13500, DATE '2023-10-10', 'Y', 5, 'Any%', 'Final Fantasy VII', DATE '1997-01-31', 4);
 INSERT INTO Speedrun VALUES (9, 12900, DATE '2023-10-20', 'Y', 6, 'Any%', 'Final Fantasy VII', DATE '1997-01-31', 4);
 INSERT INTO Speedrun VALUES (10, 12900, DATE '2023-10-24', 'Y', 1, 'Any%', 'Final Fantasy VII', DATE '1997-01-31', 4);
+INSERT INTO Speedrun VALUES (11, 1200, DATE '2024-10-24', 'Y', 1, 'Mario%', 'Super Mario 64', DATE '1996-06-23', 1);
 
 INSERT INTO Evidence VALUES (1, 'https://youtube.com/run1', 'Full run video', DATE '2023-02-10', 1);
 INSERT INTO Evidence VALUES (2, 'https://youtube.com/run2', 'Verified gameplay recording', DATE '2023-05-20', 2);
