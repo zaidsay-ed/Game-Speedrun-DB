@@ -294,8 +294,8 @@ async function runJoinQuery() {
 async function runReviewStats() {
     const res = await fetch('/review-stats', { method: 'POST' });
     const data = await res.json();
-    if (Array.isArray(data)) {
-        renderResultTable('queryResults', ['Game', 'Max Rating', 'Min Rating', 'Review Count', 'Avg Rating'], data);
+    if (data.success) {
+        renderResultTable('queryResults', data.columns, data.rows);
     } else {
         document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
@@ -304,8 +304,8 @@ async function runReviewStats() {
 async function runVerifiedRuns() {
     const res = await fetch('/verified-runs', { method: 'POST' });
     const data = await res.json();
-    if (Array.isArray(data)) {
-        renderResultTable('queryResults', ['Game', 'Genre', 'Release Date'], data);
+    if (data.success) {
+        renderResultTable('queryResults', data.columns, data.rows);
     } else {
         document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
@@ -314,8 +314,8 @@ async function runVerifiedRuns() {
 async function runAboveAverageRuns() {
     const res = await fetch('/above-avg-runs', { method: 'POST' });
     const data = await res.json();
-    if (Array.isArray(data)) {
-        renderResultTable('queryResults', ['Game'], data);
+    if (data.success) {
+        renderResultTable('queryResults', data.columns, data.rows);
     } else {
         document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }
@@ -324,8 +324,8 @@ async function runAboveAverageRuns() {
 async function runModeratorsEveryGame() {
     const res = await fetch('/mod-every-game', { method: 'POST' });
     const data = await res.json();
-    if (Array.isArray(data)) {
-        renderResultTable('queryResults', ['User ID'], data);
+    if (data.success) {
+        renderResultTable('queryResults', data.columns, data.rows);
     } else {
         document.getElementById('queryResults').innerHTML = '<p>No results.</p>';
     }

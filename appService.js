@@ -159,7 +159,10 @@ async function insertSpeedrun(time, userID, categoryName, gameName, gameReleaseD
             [time, verified, userID, categoryName, gameName, gameReleaseDate, platformID],
             { autoCommit: true }
         );
-        return { success: result.rowsAffected > 0 };
+        return { 
+            success: result.rowsAffected > 0 
+            // no table returned
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 };
 
@@ -186,7 +189,10 @@ async function updateWebsiteUser(userID, fields) {
             keys,
             { autoCommit: true }
         );
-        return { success: result.rowsAffected > 0 };
+        return { 
+            success: result.rowsAffected > 0 
+            // no table returned
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -201,7 +207,10 @@ async function deleteGame(name, releaseDate) {
             { name, releaseDate },
             { autoCommit: true }
         );
-        return { success: result.rowsAffected > 0 };
+        return { 
+            success: result.rowsAffected > 0 
+            // no table returned
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -215,9 +224,8 @@ async function selectSpeedruns(conditions) {
     const keys = [];
 
     for (let i = 0; i < conditions.length; i++) {
-        const { connector, field, operator, value } = conditions[i]; // connector is ignored on the first one but its easier to just always include something
+        const { connector, field, operator, value } = conditions[i];
         if (!allowedFields.includes(field) || !allowedOperators.includes(operator)) return { success: false };
-        // todo: this could maybe be a bit more exhaustive, like, assert strings only have = or != and vice versa, but its not necessary really depending on front end
         
         clauses.push(`${i > 0 ? (connector === 'OR' ? 'OR' : 'AND') + ' ' : ''}${field} ${operator} :val${i}`);
         keys.push(value);
@@ -229,7 +237,11 @@ async function selectSpeedruns(conditions) {
              FROM Speedrun ${clauses.length > 0 ? `WHERE ${clauses.join(' ')}` : ''} ORDER BY time`,
             keys
         );
-        return { success: true, rows: result.rows, columns: ['Run ID', 'Game', 'Category', 'Time (s)', 'Date', 'Verified', 'Platform ID'] };
+        return { 
+            success: true, 
+            rows: result.rows, 
+            columns: ['Run ID', 'Game', 'Category', 'Time (s)', 'Date', 'Verified', 'Platform ID'] 
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -259,7 +271,11 @@ async function projectGame(columns) {
         const result = await connection.execute(
             `SELECT ${selectedColumns.join(', ')} FROM Game ORDER BY name`
         );
-        return { success: true, rows: result.rows, columns: columns.map(c => columnLabels[c]) };
+        return { 
+            success: true, 
+            rows: result.rows, 
+            columns: columns.map(c => columnLabels[c]) 
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -289,15 +305,16 @@ async function joinRunnersByGame(gameName) {
 async function showReviewStats() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `Select  GAMENAME, 
-            Max(RATING) as maxRating,
-            MIN(RATING) as minRating, 
-            Count(REVIEWID) as reviewCount,
-            AVG(RATING) as avgRating
+            `Select GAMENAME, Max(RATING) as maxRating, MIN(RATING) as minRating, 
+                    Count(REVIEWID) as reviewCount, AVG(RATING) as avgRating
             FROM REVIEW
             GROUP BY GAMENAME`
         );
-        return result.rows;
+        return {
+            success: true,
+            rows: result.rows,
+            columns: ['Game', 'Highest Rating', 'Lowest Rating', 'Review Count', 'Average Rating']
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -307,16 +324,20 @@ async function showReviewStats() {
 async function fetchVerifiedGames() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT GAMENAME, GENRE, GAMERELEASEDATE from SPEEDRUN
+            `SELECT GAMENAME, GENRE, TO_CHAR(GAMERELEASEDATE,'YYYY-MM-DD') from SPEEDRUN
             JOIN GAME
                 ON name = GAMENAME 
                 AND RELEASEDATE = GAMERELEASEDATE
-            WHERE VERIFIED = 'Y'
-            GROUP BY GAMENAME, GENRE, GAMERELEASEDATE
-            HAVING count(*) > 1`
+                WHERE VERIFIED = 'Y'
+                GROUP BY GAMENAME, GENRE, GAMERELEASEDATE
+                HAVING count(*) > 1`
         );
 
-        return result.rows;
+        return {
+            success: true,
+            rows: result.rows,
+            columns: ['Name', 'Genre', 'Release Date']
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -327,13 +348,20 @@ async function fetchAboveAvgRunGames() {
         const result = await connection.execute(
             `SELECT GAMENAME FROM SPEEDRUN
             GROUP BY GAMENAME
-            HAVING count(*) > (SELECT avg (runcount)
-                                    FROM (SELECT count(*) AS runcount
-                                            FROM SPEEDRUN
-                                            GROUP BY GAMENAME))`
+            HAVING count(*) > (
+                SELECT avg (runcount)
+                FROM (SELECT count(*) AS runcount
+                FROM SPEEDRUN
+                GROUP BY GAMENAME
+                )
+            )`
         );
 
-        return result.rows;
+        return {
+            success: true,
+            rows: result.rows,
+            columns: ['Name']
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
@@ -342,7 +370,8 @@ async function fetchAboveAvgRunGames() {
 async function fetchModEveryGame() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT USERID FROM MODERATOR m
+            `SELECT m.USERID, wu.DISPLAYNAME FROM MODERATOR m
+            JOIN WEBSITEUSER wu ON wu.USERID = m.USERID
             WHERE NOT EXISTS (
                 SELECT *
                 FROM GAME g
@@ -351,11 +380,16 @@ async function fetchModEveryGame() {
                     FROM OVERSEES o
                     WHERE o.USERID = m.USERID
                     and o.GAMENAME = g.NAME
-                    and o.GAMERELEASEDATE = g.RELEASEDATE )
+                    and o.GAMERELEASEDATE = g.RELEASEDATE
+                )
             )`
         );
 
-        return result.rows;
+        return {
+            success: true,
+            rows: result.rows,
+            columns: ['User ID', 'Display Name']
+        };
     }).catch((err) => ({ success: false, error: err.message }));
 }
 
