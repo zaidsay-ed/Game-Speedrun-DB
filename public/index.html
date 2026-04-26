@@ -1,166 +1,336 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <!-- This meta tag ensures that the website renders correctly across different device sizes, enhancing mobile responsiveness. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Link to the external CSS stylesheet. Uncomment if you wish to customize or add styling. -->
-    <link rel="stylesheet" href="styles.css"> 
-
+    <link rel="stylesheet" href="styles.css">
     <title>Speedrun Tracker</title>
 </head>
+<body>
 
- <div style="background-color: #111; color: white; padding: 25px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #e74c3c;">
-        <h1 style="margin:0; color:white; font-size:28px;"><span style="font-size:40px;">🎮</span> Speedrun Tracker</h1>
-        <p style="margin:5px 0 0 0; color:#888; font-size:14px;">Track games, submit runs, browse stats</p>
+<!-- ── HEADER ── -->
+<header class="site-header">
+    <div style="font-size:20px; line-height:1; filter: drop-shadow(0 0 6px #00ff9f);">🎮</div>
+    <h1>Speed<span>run</span> Tracker</h1>
+    <div class="db-pill">
+        <span class="db-dot offline" id="dbDot"></span>
+        <span class="db-status-text offline" id="dbStatus">offline</span>
+        <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading..." style="display:none;">
+    </div>
+</header>
+
+<!-- ── TAB NAV ── -->
+<nav class="tab-nav">
+    <button class="active" data-tab="overview">Overview</button>
+    <button data-tab="insert">Insert Run</button>
+    <button data-tab="edit-user">Edit User</button>
+    <button data-tab="delete-game">Delete Game</button>
+    <button data-tab="filter">Filter Runs</button>
+    <button data-tab="browse">Browse Games</button>
+    <button data-tab="runners">Runners</button>
+    <button data-tab="analytics">Analytics</button>
+</nav>
+
+<!-- ── MAIN ── -->
+<main class="main-content">
+
+    <!-- OVERVIEW -->
+    <div class="tab-panel active" id="tab-overview">
+        <div class="tables-grid">
+            <div class="card">
+                <div class="card-title">Games</div>
+                <div class="table-wrap">
+                    <table id="gamesTable">
+                        <thead><tr><th>Name</th><th>Release Date</th><th>Genre</th><th>Developer</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Speedruns</div>
+                <div class="table-wrap">
+                    <table id="speedrunsTable">
+                        <thead><tr><th>Run ID</th><th>Game</th><th>Category</th><th>Time</th><th>Date</th><th>Verified</th><th>User ID</th><th>Platform</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Users</div>
+                <div class="table-wrap">
+                    <table id="usersTable">
+                        <thead><tr><th>User ID</th><th>Display Name</th><th>Country</th><th>Email</th><th>Join Date</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 
-     <p style="color: #666; font-size: 13px;">DB Status: <span id="dbStatus"> </span>
-        <img id="loadingGif" class="loading-gif" src="loading_100px.gif" alt="Loading...">
-    </p>
-    <br><hr><br>
-    <h2>Games</h2>
-    <table id="gamesTable" border="1">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Release Date</th>
-                <th>Genre</th>
-                <th>Developer</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
-
-    <h2>Speedruns</h2>
-    <table id="speedrunsTable" border="1">
-        <thead>
-            <tr>
-                <th>Run ID</th>
-                <th>Game</th>
-                <th>Category</th>
-                <th>Time</th>
-                <th>Date</th>
-                <th>Verified</th>
-                <th>User ID</th>
-                <th>Platform ID</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
-
-    <h2>Website Users</h2>
-    <table id="usersTable" border="1">
-        <thead>
-            <tr>
-                <th>User ID</th>
-                <th>Display Name</th>
-                <th>Country</th>
-                <th>Email</th>
-                <th>Join Date</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2> Q1: Insert Speedrun </h2>
-    <form id="insertSpeedrunForm">
-        Time: <input type="number" id="ins-time" required> <br><br>
-        Verified: <select id="ins-verified">
-            <option value="N">No</option>
-            <option value="Y">Yes</option>
-        </select><br><br>
-        Speedrunner: <select id="ins-speedrunnerID"></select><br><br>
-        Category: <select id="ins-category"></select><br><br>
-        Platform: <select id="ins-platformID"></select><br><br>
-        <button type="submit"> insert </button> <br>
-    </form>
-    <div id="insertSpeedrunMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2> Q2: Update Website User </h2>
-    <form id="updateUserForm">
-        User ID: <select id="upd-userID"></select><br><br>
-        New Display Name: <input type="text" id="upd-displayName" placeholder="leave blank to keep"><br><br>
-        New Email: <input type="email" id="upd-email" placeholder="leave blank to keep"><br><br>
-        New Country: <input type="text" id="upd-country" placeholder="leave blank to keep"><br><br>
-        <button type="submit">Update</button>
-    </form>
-    <div id="updateUserMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2> Q3: Delete Game </h2>
-    <select id="del-gameSelect"></select><br><br>
-    <button id="deleteGameBtn">Delete Selected Game</button>
-    <div id="deleteGameMsg"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Q4: Filter Speedruns</h2>
-    <div id="conditionBuilder"></div>
-    <button type="button" onclick="addCondition('AND')">AND</button>
-    <button type="button" onclick="addCondition('OR')">OR</button>
-    <br><br>
-    <button type="button" id="runSelectionBtn">Search</button>
-    <button type="button" id="clearConditionsBtn">Clear</button>
-    <div id="selectionMsg"></div>
-    <div id="selectionResults"></div>
-
-    <br><hr><br> <!-- ========================================================================= -->
-
-    <h2>Q5: Browse Game Info</h2>
-    <!--
-        todo honestly this might count for the final product but I kind of think 
-        Q4 and the table at the top can be combined. Also checkboxes look lame, not
-        sure if there's a better way.
-    -->
-    <div id="columnSelector">
-        <label><input type="checkbox" value="name" checked> Name</label><br>
-        <label><input type="checkbox" value="releaseDate"> Release Date</label><br>
-        <label><input type="checkbox" value="genre" checked> Genre</label><br>
-        <label><input type="checkbox" value="developer"> Developer</label><br>
-        <label><input type="checkbox" value="franchiseName"> Franchise</label><br>
-        <label><input type="checkbox" value="esrbRating"> ESRB Rating</label><br>
+    <!-- INSERT SPEEDRUN -->
+    <div class="tab-panel" id="tab-insert">
+        <div class="card">
+            <div class="card-title">Q1 — Insert Speedrun</div>
+            <form id="insertSpeedrunForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="ins-time">Time (seconds)</label>
+                        <input type="number" id="ins-time" placeholder="e.g. 4523" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-verified">Verified</label>
+                        <select id="ins-verified">
+                            <option value="N">No</option>
+                            <option value="Y">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-speedrunnerID">Speedrunner</label>
+                        <select id="ins-speedrunnerID"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ins-platformID">Platform</label>
+                        <select id="ins-platformID"></select>
+                    </div>
+                    <div class="form-group full">
+                        <label for="ins-category">Category</label>
+                        <select id="ins-category"></select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Submit Run</button>
+                </div>
+            </form>
+            <div id="insertSpeedrunMsg"></div>
+        </div>
     </div>
-    <br>
-    <button type="button" id="runProjectionBtn">Show Columns</button>
-    <div id="projectionMsg"></div>
-    <!-- todo maybe pretty this bit up a bit? it looks weirdly dense and there's no title on the table -->
-    <div id="projectionResults"></div>
 
-    <br><hr><br> <!-- ========================================================================= -->
+    <!-- UPDATE USER -->
+    <div class="tab-panel" id="tab-edit-user">
+        <div class="card">
+            <div class="card-title">Q2 — Update Website User</div>
+            <form id="updateUserForm">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label for="upd-userID">Select User</label>
+                        <select id="upd-userID"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-displayName">New Display Name</label>
+                        <input type="text" id="upd-displayName" placeholder="Leave blank to keep">
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-email">New Email</label>
+                        <input type="email" id="upd-email" placeholder="Leave blank to keep">
+                    </div>
+                    <div class="form-group">
+                        <label for="upd-country">New Country</label>
+                        <input type="text" id="upd-country" placeholder="Leave blank to keep">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+            <div id="updateUserMsg"></div>
+        </div>
+    </div>
 
-    <h2>Q6: Runners by Game</h2>
-    <select id="join-gameSelect"></select><br><br>
-    <button type="button" id="runJoinBtn">Find Runners</button>
-    <div id="joinMsg"></div>
-    <!--todo same as Q5, looks weirdly dense and could use a title -->
-    <div id="joinResults"></div>
+    <!-- DELETE GAME -->
+    <div class="tab-panel" id="tab-delete-game">
+        <div class="card">
+            <div class="card-title">Q3 — Delete Game</div>
+            <p style="color:var(--text-muted); font-family:var(--font-mono); font-size:12px; margin-bottom:16px; letter-spacing:0.5px;">
+                WARNING: Deleting a game will cascade-delete all related data.
+            </p>
+            <div class="form-group" style="max-width:400px; margin-bottom:16px;">
+                <label for="del-gameSelect">Select Game</label>
+                <select id="del-gameSelect"></select>
+            </div>
+            <div class="form-actions">
+                <button id="deleteGameBtn" class="btn-danger">Delete Game</button>
+            </div>
+            <div id="deleteGameMsg"></div>
+        </div>
+    </div>
 
-    <h2>Hard Coded Queries</h2>
+    <!-- FILTER SPEEDRUNS -->
+    <div class="tab-panel" id="tab-filter">
+        <div class="card">
+            <div class="card-title">Q4 — Filter Speedruns</div>
+            <div id="conditionBuilder"></div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button type="button" class="btn-ghost btn-sm" onclick="addCondition('AND')">+ AND</button>
+                <button type="button" class="btn-ghost btn-sm" onclick="addCondition('OR')">+ OR</button>
+            </div>
+            <div class="form-actions" style="margin-top:16px;">
+                <button type="button" id="runSelectionBtn" class="btn-primary">Search</button>
+                <button type="button" id="clearConditionsBtn" class="btn-ghost">Clear</button>
+            </div>
+            <div id="selectionMsg"></div>
+            <div id="selectionResults"></div>
+        </div>
+    </div>
 
-    <button onclick="runReviewStats()">Show Review Statistics</button>
-    <button onclick="runVerifiedRuns()">Show Games with Multiple Verified Runs</button>
-    <button onclick="runAboveAverageRuns()">Show Games Above Average Run Count</button>
-    <button onclick="runModeratorsEveryGame()">Show Moderators Overseeing All Games</button>
+    <!-- BROWSE GAMES -->
+    <div class="tab-panel" id="tab-browse">
+        <div class="card">
+            <div class="card-title">Q5 — Browse Game Info</div>
+            <p style="color:var(--text-muted); font-family:var(--font-mono); font-size:12px; margin-bottom:14px;">Select columns to display:</p>
+            <div id="columnSelector" class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" value="name" checked><span>Name</span></label>
+                <label class="checkbox-item"><input type="checkbox" value="releaseDate"><span>Release Date</span></label>
+                <label class="checkbox-item"><input type="checkbox" value="genre" checked><span>Genre</span></label>
+                <label class="checkbox-item"><input type="checkbox" value="developer"><span>Developer</span></label>
+                <label class="checkbox-item"><input type="checkbox" value="franchiseName"><span>Franchise</span></label>
+                <label class="checkbox-item"><input type="checkbox" value="esrbRating"><span>ESRB Rating</span></label>
+            </div>
+            <div class="form-actions" style="margin-top:16px;">
+                <button type="button" id="runProjectionBtn" class="btn-primary">Show Columns</button>
+            </div>
+            <div id="projectionMsg"></div>
+            <div id="projectionResults"></div>
+        </div>
+    </div>
 
-    <div id="queryMsg"></div>
-    <div id="queryResults"></div>
-    <!--big todo: maybe we could try to make the site a bit denser instead of the kind of debug-esque stack of queries. -->
-    <!--also some of the fields (like speedrunner name on insertion) feel out of place for a real website -->
-    <!--maybe once every query is working and debugged we could pretty things up a bit idk -->
-    <!-- ===================================================================================== -->
-    <!-- External JavaScript file that contains the functionality/logic for the operations above. -->
-    <script src="scripts.js"></script>
+    <!-- RUNNERS BY GAME -->
+    <div class="tab-panel" id="tab-runners">
+        <div class="card">
+            <div class="card-title">Q6 — Runners by Game</div>
+            <div class="form-group" style="max-width:400px; margin-bottom:16px;">
+                <label for="join-gameSelect">Select Game</label>
+                <select id="join-gameSelect"></select>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="runJoinBtn" class="btn-primary">Find Runners</button>
+            </div>
+            <div id="joinMsg"></div>
+            <div id="joinResults"></div>
+        </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="tab-panel" id="tab-analytics">
+        <div class="card">
+            <div class="card-title">Analytics</div>
+            <div class="query-btns">
+                <button class="btn-ghost" onclick="runReviewStats()">Review Statistics</button>
+                <button class="btn-ghost" onclick="runVerifiedRuns()">Multi-Verified Runs</button>
+                <button class="btn-ghost" onclick="runAboveAverageRuns()">Above Avg Run Count</button>
+                <button class="btn-ghost" onclick="runModeratorsEveryGame()">All-Game Moderators</button>
+            </div>
+            <div id="queryMsg"></div>
+            <div id="queryResults"></div>
+        </div>
+    </div>
+
+</main>
+
+<!-- scripts.js first so its globals exist, then our overrides -->
+<script src="scripts.js"></script>
+<script>
+// ── TABS — runs immediately, no onload needed since script is at bottom ──
+document.querySelectorAll('.tab-nav button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-nav button').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        var panel = document.getElementById('tab-' + btn.getAttribute('data-tab'));
+        if (panel) panel.classList.add('active');
+    });
+});
+
+// ── DB STATUS ──
+// Override must happen before window.onload fires, so we wrap in a flag
+var _dbOverrideReady = true;
+window.checkDbConnection = async function() {
+    var dot = document.getElementById('dbDot');
+    var statusEl = document.getElementById('dbStatus');
+    var gif = document.getElementById('loadingGif');
+    if (gif) gif.style.display = 'none';
+    try {
+        var res = await fetch('/check-db-connection', { method: 'GET' });
+        if (res.ok) {
+            var text = await res.text();
+            dot.className = 'db-dot ok';
+            statusEl.className = 'db-status-text ok';
+            statusEl.textContent = text || 'connected';
+        } else {
+            dot.className = 'db-dot err';
+            statusEl.className = 'db-status-text';
+            statusEl.textContent = 'error';
+        }
+    } catch(e) {
+        dot.className = 'db-dot offline';
+        statusEl.className = 'db-status-text offline';
+        statusEl.textContent = 'offline';
+    }
+};
+
+// ── VERIFIED BADGE in speedruns table ──
+window.populateTable = function(tableId, rows) {
+    var tbody = document.querySelector('#' + tableId + ' tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    rows.forEach(function(row) {
+        var tr = tbody.insertRow();
+        row.forEach(function(cell, i) {
+            var td = tr.insertCell(i);
+            if (tableId === 'speedrunsTable' && i === 5) {
+                var badge = document.createElement('span');
+                badge.className = cell === 'Y' ? 'badge badge-yes' : 'badge badge-no';
+                badge.textContent = cell === 'Y' ? 'Yes' : 'No';
+                td.appendChild(badge);
+            } else {
+                td.textContent = (cell !== null && cell !== undefined) ? cell : '—';
+            }
+        });
+    });
+};
+
+// ── MSG COLORS ──
+window.showMsg = function(elementId, text, invalid) {
+    var el = document.getElementById(elementId);
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = invalid ? 'var(--red)' : 'var(--green)';
+    el.style.textShadow = invalid ? '0 0 8px rgba(255,60,110,0.4)' : '0 0 8px var(--green-glow)';
+};
+
+// ── STYLED CONDITION ROWS ──
+// We override addCondition here so the styled version is used when
+// scripts.js window.onload calls addCondition('AND') on page load.
+// conditionCount is declared in scripts.js as a var — we just reassign it.
+var SELECTION_FIELDS_STYLED = [
+    {value:'time', label:'Time (sec)'},
+    {value:'submissionDate', label:'Submission Date'},
+    {value:'verified', label:'Verified (Y/N)'},
+    {value:'gameName', label:'Game Name'},
+    {value:'categoryName', label:'Category'},
+    {value:'platformID', label:'Platform ID'}
+];
+var SELECTION_OPS_STYLED = ['=','!=','<','<=','>','>='];
+
+window.addCondition = function(connector) {
+    conditionCount++;
+    var builder = document.getElementById('conditionBuilder');
+    var row = document.createElement('div');
+    row.id = 'condition-' + conditionCount;
+    row.className = 'condition-row';
+    var label = builder.children.length === 0 ? 'WHERE' : connector;
+    row.innerHTML =
+        '<span class="connector-badge">' + label + '</span>' +
+        '<select class="cond-field">' +
+            SELECTION_FIELDS_STYLED.map(function(f){ return '<option value="' + f.value + '">' + f.label + '</option>'; }).join('') +
+        '</select>' +
+        '<select class="cond-op" style="width:68px">' +
+            SELECTION_OPS_STYLED.map(function(op){ return '<option value="' + op + '">' + op + '</option>'; }).join('') +
+        '</select>' +
+        '<input type="text" class="cond-value" placeholder="e.g. Y, Mario 64, 5000">' +
+        '<button type="button" class="btn-ghost btn-sm" onclick="document.getElementById(\'condition-' + conditionCount + '\').remove()">✕</button>';
+    row.dataset.connector = connector;
+    builder.appendChild(row);
+};
+</script>
 </body>
-
 </html>
